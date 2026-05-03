@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peta – ATM Optimal Jakarta Selatan</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap');
+      :root {
+        --bg: #0a0e1a; --dark2: #111827; --surface: #1a2235; --surface2: #243050;
+        --gold: #f5c842; --gold-light: #fde68a; --blue: #3b82f6;
+        --text: #e2e8f0; --muted: #94a3b8; --green: #22c55e;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+
+      nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1rem 2rem; background: var(--dark2);
+        border-bottom: 1px solid var(--surface2); position: sticky; top: 0; z-index: 100;
+      }
+      .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+      .nav-brand span { color: var(--gold); }
+      .nav-links { display: flex; gap: 1.5rem; }
+      .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+      .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+      .page-header {
+        background: var(--dark2); border-bottom: 1px solid var(--surface2);
+        padding: 2rem 2rem 1.5rem; text-align: center;
+      }
+      .tag {
+        display: inline-block; background: var(--surface); border: 1px solid var(--surface2);
+        border-radius: 20px; padding: .25rem .8rem; font-size: .75rem;
+        color: var(--gold-light); font-weight: 500; margin-bottom: .8rem;
+      }
+      .page-header h1 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: .4rem; }
+      .page-header p { color: var(--muted); font-size: .9rem; }
+
+      .map-layout { display: flex; flex: 1; height: 520px; }
+
+      .sidebar {
+        width: 240px; min-width: 220px; background: var(--dark2);
+        border-right: 1px solid var(--surface2); padding: 1.2rem; overflow-y: auto;
+      }
+      .sidebar-title { font-family: 'Syne', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .6rem; }
+      .search-box {
+        width: 100%; background: var(--surface); border: 1px solid var(--surface2);
+        border-radius: 6px; padding: .5rem .75rem; color: var(--text); font-size: .85rem;
+        margin-bottom: 1rem; outline: none;
+      }
+      .search-box:focus { border-color: var(--gold); }
+      .filter-group { margin-bottom: 1rem; }
+      .filter-label { font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: .5rem; }
+      .filter-list { list-style: none; }
+      .filter-list li { margin-bottom: .4rem; font-size: .83rem; color: var(--muted); }
+      .filter-list label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+      .divider { border: none; border-top: 1px solid var(--surface2); margin: .8rem 0; }
+      .loc-list { list-style: none; }
+      .loc-list li { font-size: .82rem; color: var(--muted); margin-bottom: .4rem; display: flex; align-items: center; gap: .5rem; }
+      .loc-num { background: var(--gold); color: #0a0e1a; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 700; flex-shrink: 0; }
+      .legend-item { display: flex; align-items: center; gap: .5rem; font-size: .82rem; color: var(--muted); margin-bottom: .35rem; }
+      .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+      .map-container { flex: 1; position: relative; }
+      .map-frame { width: 100%; height: 100%; border: none; display: block; }
+
+      .info-panel { background: var(--dark2); border-top: 1px solid var(--surface2); padding: 1.5rem 2rem; }
+      .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+      .info-card {
+        background: var(--surface); border: 1px solid var(--surface2);
+        border-radius: 10px; padding: 1rem; text-align: center;
+      }
+      .info-card h4 { font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+      .info-card .val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--gold); }
+
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+      th { background: var(--surface); color: var(--gold); font-weight: 600; padding: .7rem 1rem; text-align: left; border-bottom: 1px solid var(--surface2); }
+      td { padding: .65rem 1rem; border-bottom: 1px solid var(--surface2); color: var(--muted); }
+      tr:hover td { background: var(--surface); }
+
+      .badge { display: inline-block; padding: .2rem .55rem; border-radius: 12px; font-size: .73rem; font-weight: 600; }
+      .badge-green { background: rgba(34,197,94,.15); color: #4ade80; }
+      .badge-yellow { background: rgba(234,179,8,.15); color: #fbbf24; }
+      .badge-red { background: rgba(239,68,68,.15); color: #f87171; }
+
+      footer { text-align: center; padding: 1.5rem; background: var(--dark2); border-top: 1px solid var(--surface2); color: var(--muted); font-size: .82rem; }
+      footer strong { color: var(--gold); }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="nav-brand">ATM<span>Optimal</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="map.html" class="active">Map</a>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <div class="tag">🏦 Peta Interaktif ATM</div>
+      <h1>Peta Kesesuaian Lokasi ATM</h1>
+      <p>Visualisasi spasial grid analisis dan ATM eksisting di Jakarta Selatan</p>
+    </div>
+
+    <div class="map-layout">
+      <aside class="sidebar">
+        <p class="sidebar-title">Pencarian</p>
+        <input type="search" class="search-box" placeholder="Cari lokasi ATM..." />
+
+        <div class="filter-group">
+          <span class="filter-label">Status ATM</span>
+          <ul class="filter-list">
+            <li><label><input type="checkbox" checked /><span class="dot" style="background:#4ade80"></span>Ideal (139)</label></li>
+            <li><label><input type="checkbox" checked /><span class="dot" style="background:#fbbf24"></span>Under-utilized (65)</label></li>
+            <li><label><input type="checkbox" checked /><span class="dot" style="background:#f87171"></span>Overload (62)</label></li>
+          </ul>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="filter-group">
+          <span class="filter-label">Kesesuaian Grid</span>
+          <ul class="filter-list">
+            <li><label><input type="checkbox" checked /><span class="dot" style="background:#4ade80"></span>Sangat Sesuai</label></li>
+            <li><label><input type="checkbox" checked /><span class="dot" style="background:#fbbf24"></span>Cukup Sesuai</label></li>
+            <li><label><input type="checkbox" /><span class="dot" style="background:#f87171"></span>Kurang Sesuai</label></li>
+          </ul>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="filter-group">
+          <span class="filter-label">Top Lokasi Optimal</span>
+          <ol class="loc-list">
+            <li><span class="loc-num">1</span>GRID-0826 · Setiabudi</li>
+            <li><span class="loc-num">2</span>GRID-0741 · Kuningan</li>
+            <li><span class="loc-num">3</span>GRID-0912 · Kebayoran</li>
+            <li><span class="loc-num">4</span>GRID-0654 · Mampang</li>
+            <li><span class="loc-num">5</span>GRID-1023 · Pancoran</li>
+          </ol>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="filter-group">
+          <span class="filter-label">Legenda</span>
+          <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Sangat Sesuai</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>Cukup Sesuai</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>Kurang Sesuai</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>ATM Eksisting</div>
+        </div>
+      </aside>
+
+      <div class="map-container">
+        <iframe
+          class="map-frame"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=106.75%2C-6.32%2C106.90%2C-6.18&layer=mapnik&marker=-6.2232%2C106.8331"
+          title="Peta Kesesuaian Lokasi ATM Jakarta Selatan"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-grid">
+        <div class="info-card"><h4>Total ATM Eksisting</h4><div class="val">266</div></div>
+        <div class="info-card"><h4>Status Ideal</h4><div class="val">139</div></div>
+        <div class="info-card"><h4>Under-utilized</h4><div class="val">65</div></div>
+        <div class="info-card"><h4>Overload</h4><div class="val">62</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Rank</th><th>Grid ID</th><th>Skor</th><th>Koordinat</th><th>Area</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>GRID-0826</td><td>0.6444</td><td>-6.2233, 106.8331</td><td>Setiabudi–Kuningan</td><td><span class="badge badge-green">Sangat Sesuai</span></td></tr>
+            <tr><td>2</td><td>GRID-0741</td><td>0.5912</td><td>-6.2198, 106.8287</td><td>Kuningan</td><td><span class="badge badge-green">Sangat Sesuai</span></td></tr>
+            <tr><td>3</td><td>GRID-0912</td><td>0.5678</td><td>-6.2441, 106.8102</td><td>Kebayoran Baru</td><td><span class="badge badge-green">Sangat Sesuai</span></td></tr>
+            <tr><td>4</td><td>GRID-0654</td><td>0.5341</td><td>-6.2312, 106.8445</td><td>Mampang Prapatan</td><td><span class="badge badge-green">Sangat Sesuai</span></td></tr>
+            <tr><td>5</td><td>GRID-1023</td><td>0.5102</td><td>-6.2567, 106.8523</td><td>Pancoran</td><td><span class="badge badge-yellow">Cukup Sesuai</span></td></tr>
+            <tr><td>6</td><td>GRID-0589</td><td>0.4876</td><td>-6.2089, 106.8198</td><td>Tebet</td><td><span class="badge badge-yellow">Cukup Sesuai</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      <p>v1.0.0 &copy; Copyright 2026 &nbsp;·&nbsp; <strong>ATM Optimal</strong> &nbsp;·&nbsp; MAPID Academy WebGIS Development Bootcamp</p>
+    </footer>
+  </body>
+</html>

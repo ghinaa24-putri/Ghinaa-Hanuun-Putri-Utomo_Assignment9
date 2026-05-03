@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATM Optimal – Analisis Lokasi ATM Jakarta Selatan</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap');
+      :root {
+        --bg: #0a0e1a;
+        --dark2: #111827;
+        --surface: #1a2235;
+        --surface2: #243050;
+        --gold: #f5c842;
+        --gold-light: #fde68a;
+        --blue: #3b82f6;
+        --blue-light: #93c5fd;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --green: #22c55e;
+        --red: #ef4444;
+        --yellow: #eab308;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.6; }
+
+      nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1rem 2rem; background: var(--dark2);
+        border-bottom: 1px solid var(--surface2); position: sticky; top: 0; z-index: 100;
+      }
+      .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+      .nav-brand span { color: var(--gold); }
+      .nav-links { display: flex; gap: 1.5rem; }
+      .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color .2s; }
+      .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+      .hero {
+        padding: 5rem 2rem 4rem;
+        max-width: 860px; margin: 0 auto; text-align: center;
+      }
+      .hero-tag {
+        display: inline-block; background: var(--surface); border: 1px solid var(--surface2);
+        border-radius: 20px; padding: .3rem .9rem; font-size: .75rem;
+        color: var(--gold-light); font-weight: 500; margin-bottom: 1.2rem;
+      }
+      .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+      .hero h1 em { color: var(--gold); font-style: normal; }
+      .hero-sub { color: var(--muted); font-size: 1rem; max-width: 600px; margin: 0 auto 2rem; }
+      .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+      .btn-primary {
+        background: var(--gold); color: #0a0e1a; padding: .7rem 1.6rem;
+        border-radius: 8px; text-decoration: none; font-weight: 700; font-size: .9rem; transition: opacity .2s;
+      }
+      .btn-primary:hover { opacity: .85; }
+      .btn-secondary {
+        background: transparent; color: var(--text); padding: .7rem 1.6rem;
+        border-radius: 8px; text-decoration: none; font-weight: 600; font-size: .9rem;
+        border: 1px solid var(--surface2); transition: border-color .2s;
+      }
+      .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+      .stats-bar {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 0;
+        background: var(--dark2); border-top: 1px solid var(--surface2); border-bottom: 1px solid var(--surface2);
+      }
+      .stat-item {
+        flex: 1; min-width: 140px; padding: 1.5rem 1rem; text-align: center;
+        border-right: 1px solid var(--surface2);
+      }
+      .stat-item:last-child { border-right: none; }
+      .stat-num { display: block; font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--gold); }
+      .stat-label { font-size: .78rem; color: var(--muted); }
+
+      main { max-width: 900px; margin: 0 auto; padding: 2rem; }
+      .section { margin-bottom: 3rem; }
+      .section-title {
+        font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800;
+        margin-bottom: 1rem; color: var(--text);
+        border-left: 3px solid var(--gold); padding-left: .75rem;
+      }
+      .content-text { color: var(--muted); margin-bottom: 1rem; font-size: .95rem; }
+      .content-text strong { color: var(--text); }
+      .content-text em { color: var(--gold-light); }
+
+      .divider { border: none; border-top: 1px solid var(--surface2); margin: 1.5rem 0; }
+
+      .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+      .info-card {
+        background: var(--surface); border: 1px solid var(--surface2);
+        border-radius: 10px; padding: 1.2rem;
+      }
+      .info-card h3 { font-family: 'Syne', sans-serif; font-size: .85rem; color: var(--gold); margin-bottom: .5rem; }
+      .info-card p { font-size: .85rem; color: var(--muted); }
+
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+      th { background: var(--surface); color: var(--gold); font-weight: 600; padding: .75rem 1rem; text-align: left; border-bottom: 1px solid var(--surface2); }
+      td { padding: .7rem 1rem; border-bottom: 1px solid var(--surface2); color: var(--muted); }
+      tr:hover td { background: var(--surface); }
+
+      .badge { display: inline-block; padding: .2rem .6rem; border-radius: 12px; font-size: .75rem; font-weight: 600; }
+      .badge-green { background: rgba(34,197,94,.15); color: #4ade80; }
+      .badge-yellow { background: rgba(234,179,8,.15); color: #fbbf24; }
+      .badge-red { background: rgba(239,68,68,.15); color: #f87171; }
+      .badge-blue { background: rgba(59,130,246,.15); color: #60a5fa; }
+
+      .styled-ul, .styled-ol { padding-left: 1.4rem; color: var(--muted); font-size: .92rem; }
+      .styled-ul li, .styled-ol li { margin-bottom: .5rem; }
+
+      footer {
+        text-align: center; padding: 2rem; background: var(--dark2);
+        border-top: 1px solid var(--surface2); color: var(--muted); font-size: .82rem;
+      }
+      footer strong { color: var(--gold); }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="nav-brand">ATM<span>Optimal</span></a>
+      <div class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="about.html">About</a>
+        <a href="map.html">Map</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-tag">🏦 WebGIS · Analisis ATM · Jakarta Selatan · 2026</div>
+      <h1>Lokasi <em>Optimal</em><br />ATM Jakarta Selatan</h1>
+      <p class="hero-sub">
+        Platform WebGIS berbasis analisis multi-kriteria untuk menentukan lokasi optimal
+        penempatan ATM baru di Kota Administrasi Jakarta Selatan secara spasial dan interaktif.
+      </p>
+      <div class="hero-buttons">
+        <a href="map.html" class="btn-primary">Lihat Peta →</a>
+        <a href="about.html" class="btn-secondary">Tentang Proyek</a>
+      </div>
+    </section>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-num">1,496</span>
+        <span class="stat-label">Grid Analisis (500m)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">266</span>
+        <span class="stat-label">ATM Eksisting</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">514</span>
+        <span class="stat-label">Grid Sangat Sesuai</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">2,488</span>
+        <span class="stat-label">Data Titik Nasabah</span>
+      </div>
+    </div>
+
+    <main>
+      <section class="section">
+        <h2 class="section-title">Tentang Proyek</h2>
+        <p class="content-text">
+          <strong>ATM Optimal Jakarta Selatan</strong> adalah proyek WebGIS yang menggunakan
+          analisis <em>multi-kriteria spasial</em> dan algoritma KMeans clustering untuk
+          menentukan lokasi optimal penempatan ATM baru di wilayah Jakarta Selatan.
+        </p>
+        <p class="content-text">
+          Analisis menggunakan data KBLI 2020 Kode 64121 (Perbankan) dengan mempertimbangkan
+          <strong>7 variabel bobot</strong>: kepadatan nasabah, jarak ATM eksisting, panjang jalan,
+          SES atas, fasilitas umum, harga tanah, dan harga properti.
+        </p>
+        <hr class="divider" />
+        <div class="about-grid">
+          <div class="info-card">
+            <h3>Metode Analisis</h3>
+            <p>Multi-criteria scoring + KMeans clustering (3 klaster kesesuaian)</p>
+          </div>
+          <div class="info-card">
+            <h3>Teknologi</h3>
+            <p>Python, GeoPandas, Folium, scikit-learn, NumPy, Pandas</p>
+          </div>
+          <div class="info-card">
+            <h3>Wilayah Studi</h3>
+            <p>Kota Administrasi Jakarta Selatan, DKI Jakarta</p>
+          </div>
+          <div class="info-card">
+            <h3>Sumber Data</h3>
+            <p>Data sintetis berbasis distribusi spasial hotspot nasabah & POI</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Bobot Variabel Analisis</h2>
+        <p class="content-text">Tujuh variabel digunakan dalam scoring multi-kriteria:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Variabel</th><th>Bobot</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Kepadatan Nasabah</td><td><span class="badge badge-green">30%</span></td><td>Jumlah titik nasabah per grid</td></tr>
+              <tr><td>2</td><td>Jarak ATM Eksisting</td><td><span class="badge badge-blue">25%</span></td><td>Jarak ke ATM terdekat (cKDTree)</td></tr>
+              <tr><td>3</td><td>Panjang Jalan</td><td><span class="badge badge-yellow">10%</span></td><td>Total panjang jalan per grid</td></tr>
+              <tr><td>4</td><td>SES Atas</td><td><span class="badge badge-yellow">10%</span></td><td>Proporsi segmen ekonomi atas</td></tr>
+              <tr><td>5</td><td>Fasilitas Umum</td><td><span class="badge badge-yellow">10%</span></td><td>Jumlah POI (sekolah, RS, pasar, mall)</td></tr>
+              <tr><td>6</td><td>Harga Tanah</td><td><span class="badge badge-red">8%</span></td><td>Nilai tanah per m²</td></tr>
+              <tr><td>7</td><td>Harga Properti</td><td><span class="badge badge-red">7%</span></td><td>Nilai properti per m²</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Hasil Klasterisasi</h2>
+        <p class="content-text">KMeans clustering menghasilkan 3 klaster kesesuaian lokasi ATM:</p>
+        <div class="about-grid">
+          <div class="info-card">
+            <h3 style="color:#4ade80">Sangat Sesuai</h3>
+            <p>514 grid (34.4%) · Rata-rata skor: 0.3278</p>
+          </div>
+          <div class="info-card">
+            <h3 style="color:#fbbf24">Cukup Sesuai</h3>
+            <p>593 grid (39.6%) · Rata-rata skor: 0.2668</p>
+          </div>
+          <div class="info-card">
+            <h3 style="color:#f87171">Kurang Sesuai</h3>
+            <p>389 grid (26.0%) · Rata-rata skor: 0.2359</p>
+          </div>
+        </div>
+        <hr class="divider" />
+        <p class="content-text">
+          <strong>Rekomendasi Prioritas:</strong> Grid terbaik adalah <em>GRID-0826</em>
+          (skor 0.6444) di area CBD Setiabudi–Kuningan, koordinat -6.223263°LS, 106.833068°BT.
+        </p>
+        <ul class="styled-ul">
+          <li>Prioritaskan penempatan ATM baru di area CBD Setiabudi–Kuningan (Rank 1)</li>
+          <li>Relokasi ATM under-utilized (65 unit, 24.4%) ke grid sangat sesuai tanpa ATM</li>
+          <li>Tambah unit ATM di lokasi overload seperti ATM BCA Jl. HR Rasuna Said</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>v1.0.0 &copy; Copyright 2026 &nbsp;·&nbsp; <strong>ATM Optimal</strong> &nbsp;·&nbsp; MAPID Academy WebGIS Development Bootcamp</p>
+    </footer>
+  </body>
+</html>
